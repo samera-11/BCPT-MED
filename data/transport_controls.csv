@@ -1,0 +1,6 @@
+Variant,BloodMNIST,DermaMNIST,OrganAMNIST
+Locked interval transport,60.60 / 60.87 / 6.21,39.70 / 32.06 / 19.28,53.15 / 51.75 / 0.00
+Midpoint projection,58.90 / 58.42 / 0.61,40.49 / 32.56 / 18.25,53.13 / 51.81 / 0.00
+Point marginal,58.54 / 57.80 / 0.26,40.70 / 32.22 / 17.86,52.80 / 51.48 / 0.00
+Without rejection,60.58 / 61.20 / 4.92,39.56 / 32.39 / 19.00,53.44 / 52.06 / 0.00
+Constant reject cost,60.69 / 60.94 / 6.19,39.78 / 32.20 / 19.48,53.23 / 51.75 / 0.00
