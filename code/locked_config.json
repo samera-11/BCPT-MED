@@ -1,0 +1,21 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fused_head": "mlp",
+  "candidates": 1,
+  "epochs": 60,
+  "batch_size": 512,
+  "dino_weight": 0.5,
+  "biomedclip_weight": 0.5,
+  "spectral_weight": 0.35,
+  "lambda_xview": 0.0,
+  "prediction_mode": "selected",
+  "baseline_candidates": false,
+  "split_merge": false,
+  "bcpt_sha256": "f3824696fba337c2ba719cd95d69b40377ce90cae3ca739ec513838af6656670"
+}
