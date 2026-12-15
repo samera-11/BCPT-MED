@@ -79,10 +79,16 @@ BCPT-MED/
 │   ├── ablation.csv
 │   ├── sensitivity.csv
 │   └── extra_baselines.csv
-└── graphs/                            # Earlier experiment figures (legacy protocol)
+└── graphs/                            # Figures for the revised locked study
+    ├── fig02_benchmark.png           # ACC and BAcc across four test cohorts
+    ├── fig03_ablation.png            # Changes from the locked model
+    ├── fig04_sensitivity_delta.png   # Eight one-at-a-time sensitivity panels
+    ├── fig04_sensitivity.png         # Duplicate of the delta figure
+    ├── fig05_credal.png              # Matched marginal controls
+    └── figS1_credal_diagnostics.png  # Four-cohort diagnostic summary
 ```
 
-Existing data and graph files from the earlier PathMNIST/BloodMNIST five-head scaffold are retained for historical provenance, not mixed with the locked results below.
+The plots in [`graphs/`](graphs/) visualize the revised study. The earlier PathMNIST/BloodMNIST five-head scaffold and stress-test CSVs are retained in [`data/`](data/) for provenance; their results are not combined with the locked evaluation below.
 
 ---
 
@@ -233,13 +239,23 @@ Keep the same source, locked parameters and output directory. The remaining-expe
 | `suite_config.json` | Locked-source hash and variant configuration. |
 | `jobs/` | Per-dataset, condition, variant and seed records. |
 
-Results below are the values reported in the revised paper, rather than recomputed from the older repository data files. The nine named CSVs in [`data/`](data/) mirror the manuscript tables; they are summary values, not raw per-seed predictions.
+Results below come from the revised study, not from recomputation of the earlier repository artifacts. The nine named CSVs in [`data/`](data/) contain the reported summary statistics rather than raw seed-level predictions. The figures provide a visual view of these same values; the tables are retained for exact numerical lookup.
 
 ---
 
 ## Main clean-set results
 
 All methods use matched frozen DINOv2 ViT-B/14 and BiomedCLIP features and known K. Values are **percent (mean ± sample SD over five seeds)**. SKM denotes spherical k-means on the fused frozen features, SKM-A the spectral-augmented counterpart and shared anchor, and Spectral the same-graph spectral-kNN control. WR is worst-class recall.
+
+### Locked four-cohort comparison
+
+[![Accuracy and balanced accuracy of the four matched methods on BloodMNIST, DermaMNIST, OrganAMNIST and TissueMNIST](graphs/fig02_benchmark.png)](graphs/fig02_benchmark.png)
+
+The paired groups of horizontal bars show overall clustering accuracy and class-balanced accuracy for each method. Labels are five-seed means; error bars show the sample SD. Zero SD for repeated deterministic or shared-anchor predictions does not imply zero population uncertainty.
+
+BCPT-Med raises ACC relative to SKM-A on BloodMNIST (+1.11 pp), DermaMNIST (+1.50 pp) and OrganAMNIST (+0.71 pp); on TissueMNIST it loses 0.35 pp. The stronger unaugmented SKM result on BloodMNIST and graph-only result on OrganAMNIST show why the comparisons include both simpler controls. On DermaMNIST, BCPT-Med has the best ACC of the four methods, but not the best BAcc. The complete six-metric results are listed below.
+
+**Data:** [`locked_test_benchmark.csv`](data/locked_test_benchmark.csv).
 
 ### BloodMNIST
 
@@ -261,7 +277,7 @@ BCPT-Med improves ACC over its matched augmented anchor by 1.11 percentage point
 | Spectral | 38.30 ± 0.08 | 16.12 ± 0.06 | 13.08 ± 0.06 | 23.50 ± 0.05 | 35.17 ± 0.05 | 19.42 ± 0.00 |
 | BCPT-Med | 39.70 ± 0.31 | 16.52 ± 0.14 | 14.30 ± 0.19 | 23.66 ± 0.19 | 32.06 ± 0.29 | 19.28 ± 1.24 |
 
-BCPT-Med attains the highest ACC, NMI, ARI and Macro-F1 among these controls; spectral-kNN has the highest BAcc.
+BCPT-Med leads these four methods in ACC, NMI, ARI and Macro-F1 on DermaMNIST; spectral-kNN leads in BAcc, and SKM-A leads in WR.
 
 ### OrganAMNIST
 
@@ -304,7 +320,7 @@ BCPT-Med improves each of the five global metrics over its matched anchor in all
 
 ## Controlled long-tail results
 
-Controlled long-tail comparisons under the locked protocol remain unmeasured. Earlier long-tail graphs in `graphs/` are legacy outputs, not evidence from the revised protocol.
+Controlled long-tail comparisons under the locked protocol remain unmeasured. The earlier stress-test summaries in `data/` belong to a different protocol and should not be interpreted as results for the locked model.
 
 ---
 
@@ -313,6 +329,12 @@ Controlled long-tail comparisons under the locked protocol remain unmeasured. Ea
 ### Credal marginal diagnostics
 
 Five-seed means. Width and containment are fractions; L1 is post-hoc marginal error after Hungarian matching.
+
+[![Supplementary credal diagnostics: interval width, effective sample support, containment and marginal L1 error](graphs/figS1_credal_diagnostics.png)](graphs/figS1_credal_diagnostics.png)
+
+The four panels give an overview of the final locked marginal estimates. DermaMNIST has the widest intervals (0.2002) and the largest observed containment fraction (0.7429), whereas TissueMNIST contains only 0.25 of the matched marginal components. BloodMNIST has the largest L1 error despite relatively wide bounds. Interval width and actual marginal accuracy therefore need to be considered separately; the plot does not establish calibrated uncertainty or full marginal containment. Only the available means are shown.
+
+**Data:** [`credal_diagnostics.csv`](data/credal_diagnostics.csv).
 
 | Cohort | Width | n_eff | Containment | L1 error |
 | --- | ---: | ---: | ---: | ---: |
@@ -324,6 +346,17 @@ Five-seed means. Width and containment are fractions; L1 is post-hoc marginal er
 ### Matched marginal controls
 
 Mean ± sample SD where reported; OrganAMNIST point marginal uses four completed seeds. Containment is an empirical component-wise diagnostic, not confidence-interval coverage.
+
+[![Comparison of the locked credal marginal, point marginal and shared-teacher marginal](graphs/fig05_credal.png)](graphs/fig05_credal.png)
+
+The figure separates the effect of representing prevalence as an interval from the effect of using independent sources:
+
+- **Interval width and containment (a–b).** Point marginals have no interval width, and their measured containment is zero. The locked envelope is broader and contains more semantic marginal components in these runs.
+- **Marginal error and source disagreement (c–d).** Shared-teacher estimates have narrower spread, but this is not consistently associated with better prevalence estimates. For example, shared-teacher BloodMNIST has lower L1 error than the locked envelope, even though its containment is lower.
+
+Error bars appear only where a nonzero sample SD is reported; a missing bar does not necessarily mean identical seed outcomes. † marks the OrganAMNIST point control (four completed seeds). Other means use five seeds.
+
+**Data:** [`credal_controls.csv`](data/credal_controls.csv).
 
 | Cohort | Marginal | Width | Containment | L1 error | Spread |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -364,6 +397,18 @@ ACC / BAcc / WR / rare-class recall (%). BloodMNIST without anchor retention use
 
 ACC / BAcc / WR (%). † denotes a conditional mean over four successful seeds (BloodMNIST without anchor retention, OrganAMNIST point marginal). Failed runs are not replaced by the anchor. Split–merge is an add-back, not a component in the locked model.
 
+[![Ablation heatmaps of changes in ACC, balanced accuracy and worst-class recall](graphs/fig03_ablation.png)](graphs/fig03_ablation.png)
+
+The heatmaps use one shared color scale: blue cells indicate higher variant means, red cells lower variant means, and near-white cells small or zero changes. Each cell gives the variant mean minus the corresponding cohort's locked mean (percentage points). Positive values therefore favor the control rather than BCPT-Med.
+
+- The point marginal and midpoint controls reduce BloodMNIST ACC and WR, while their DermaMNIST ACC is slightly higher than the locked model's.
+- Removing spectral input increases BloodMNIST ACC by 18.35 pp but reduces it by 12.04 pp on DermaMNIST and 4.93 pp on OrganAMNIST; the usefulness of the graph-derived features depends on the cohort.
+- Restoring split–merge leaves BloodMNIST and DermaMNIST unchanged in these summaries but lowers OrganAMNIST ACC and BAcc.
+
+The quality-gate add-back was not measured and has no row in this plot. Cells marked † use only the four completed runs, as in the table below.
+
+**Data:** [`ablation.csv`](data/ablation.csv).
+
 | Variant | BloodMNIST | DermaMNIST | OrganAMNIST |
 | --- | ---: | ---: | ---: |
 | Locked BCPT-Med | 60.60 / 60.87 / 6.21 | 39.70 / 32.06 / 19.28 | 53.15 / 51.75 / 0.00 |
@@ -384,6 +429,16 @@ Removing spectral input raises BloodMNIST ACC to 78.95%, but reduces DermaMNIST 
 
 ACC (%), mean ± sample SD across five seeds, except † four completed seeds on DermaMNIST and ‡ two on OrganAMNIST. The implementation's default minimum credal radius is 0.02/K; interval-margin variants below correspond to the driver's minimum-radius-fraction settings.
 
+[![One-at-a-time sensitivity of eight hyperparameters relative to the locked ACC](graphs/fig04_sensitivity_delta.png)](graphs/fig04_sensitivity_delta.png)
+
+Each panel varies one setting while keeping the other locked choices fixed. The vertical axis reports the difference between a variant's mean ACC and its cohort's locked mean, in percentage points. The shaded region identifies the reference setting; the error bars are SDs of the original ACC measurements, not of paired changes.
+
+The largest responses occur for neighborhood size and spectral weight: k=30 gives 80.40% ACC on BloodMNIST and 68.49% on OrganAMNIST, and increasing spectral weight to 0.70 gives 63.56% on OrganAMNIST. The smaller changes in prior exponent, teacher half-life, transport regularization, accepted mass and minimum-radius fraction suggest less sensitivity within the tested ranges. These are descriptive test controls, not a new configuration selection.
+
+† DermaMNIST at ε=0.04 uses four completed seeds; ‡ OrganAMNIST at minimum-radius fraction 0.04 uses two. The remaining plotted means use five seeds.
+
+**Data:** [`sensitivity.csv`](data/sensitivity.csv).
+
 | Variant | BloodMNIST | DermaMNIST | OrganAMNIST |
 | --- | ---: | ---: | ---: |
 | Locked reference | 60.60 ± 0.19 | 39.70 ± 0.31 | 53.15 ± 0.24 |
@@ -402,7 +457,7 @@ ACC (%), mean ± sample SD across five seeds, except † four completed seeds on
 | Interval margin 0.01 | 60.60 ± 0.19 | 39.70 ± 0.31 | 53.15 ± 0.24 |
 | Interval margin 0.04 | 60.60 ± 0.19 | 39.70 ± 0.31 | 53.35 ± 0.29 ‡ |
 
-The graph neighborhood and spectral weighting are influential. Results report sensitivity rather than a test-selected configuration.
+The locked reference remains unchanged; retuning would require a new validation protocol.
 
 ---
 
@@ -436,7 +491,7 @@ Hungarian matching and semantic labels are evaluation-only operations for the cl
 
 ## Scope and limitations
 
-The four-cohort known-K frozen-feature benchmark improves on the matched augmented anchor on BloodMNIST, DermaMNIST and OrganAMNIST but not TissueMNIST; several simpler baselines are stronger. These are locked re-evaluations after earlier test inspection. Configuration selection used validation labels, while model fitting is unsupervised.
+In the four-cohort known-K frozen-feature benchmark, BCPT-Med improves ACC over the matched augmented anchor on BloodMNIST, DermaMNIST and OrganAMNIST but not TissueMNIST; several simpler baselines are stronger. These are locked re-evaluations after earlier test inspection. Configuration selection used validation labels, while model fitting is unsupervised.
 
 Credal containment is descriptive rather than calibrated. The holdout confirms within-archive sample-disjoint assignment, not patient-independent or external-site generalization. OrganAMNIST retains zero worst-class recall despite occupied clusters. Quality-gate add-back, controlled long-tail experiments, weak-anchor stress tests, alternative encoders and inductive tests on other cohorts remain unmeasured under this protocol.
 
